@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المعيار التاسع - الرخصة المهنية حاسب</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #F5A623;
+    --dark: #0A0E1A;
+    --blue: #1A237E;
+    --accent: #00B8D4;
+    --white: #FFFFFF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* LOGO */
+  .logo-fixed {
+    position: fixed;
+    top: 16px;
+    left: 20px;
+    width: 80px;
+    z-index: 200;
+    opacity: 0.9;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4));
+  }
+
+  /* SLIDE */
+  .slide {
+    width: 100%;
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; animation: fadeUp 0.5s ease both; }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(245,166,35,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .slide::after {
+    content: '';
+    position: absolute;
+    bottom: -200px; left: -200px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,184,212,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* SLIDE HEADER */
+  .slide-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .slide-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+  .slide-title {
+    font-size: 36px;
+    font-weight: 900;
+  }
+  .slide-title span { color: var(--gold); }
+  .gold-line {
+    width: 60px; height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--accent));
+    border-radius: 2px;
+    margin: 14px auto 0;
+  }
+
+  /* COVER */
+  .slide-cover {
+    background: linear-gradient(135deg, #0A0E1A 0%, #1A237E 50%, #0A0E1A 100%);
+    text-align: center;
+  }
+  .cover-number {
+    font-size: 180px;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(245,166,35,0.25);
+    line-height: 1;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    user-select: none;
+  }
+  .cover-content { position: relative; z-index: 1; }
+  .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 8px 24px;
+    border-radius: 50px;
+    margin-bottom: 28px;
+    letter-spacing: 2px;
+  }
+  .cover-title {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 18px;
+  }
+  .cover-title span { color: var(--gold); }
+  .cover-subtitle {
+    font-size: 18px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 36px;
+  }
+  .cover-stats {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 16px;
+    padding: 18px 28px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+  .stat-number {
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--gold);
+    display: block;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 4px;
+  }
+
+  /* STATS SLIDE */
+  .stats-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 820px;
+  }
+  .stat-row {
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-right: 4px solid var(--gold);
+  }
+  .stat-row.high { border-right-color: var(--gold); }
+  .stat-row.med { border-right-color: var(--accent); }
+  .stat-row.low { border-right-color: rgba(255,255,255,0.2); }
+  .stat-topic { font-size: 17px; font-weight: 700; flex: 1; }
+  .stat-pct {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 50px;
+    white-space: nowrap;
+  }
+  .pct-high { background: rgba(245,166,35,0.15); color: var(--gold); border: 1px solid rgba(245,166,35,0.4); }
+  .pct-med { background: rgba(0,184,212,0.12); color: var(--accent); border: 1px solid rgba(0,184,212,0.35); }
+  .pct-low { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.15); }
+
+  /* INDICATOR SLIDES */
+  .ind-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+    width: 100%;
+    max-width: 820px;
+  }
+  .ind-num {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--gold);
+    opacity: 0.3;
+    line-height: 1;
+    min-width: 60px;
+  }
+  .ind-title {
+    font-size: 30px;
+    font-weight: 900;
+  }
+  .ind-title span { color: var(--gold); }
+
+  .points-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 820px;
+  }
+  .point-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+    padding: 16px 20px;
+  }
+  .point-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+  .point-text { font-size: 16px; line-height: 1.6; }
+  .point-text strong { color: var(--gold); }
+
+  .programs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    width: 100%;
+    max-width: 820px;
+  }
+  .prog-tag {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 5px 14px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+  }
+  .prog-tag.highlight {
+    background: rgba(245,166,35,0.12);
+    border-color: rgba(245,166,35,0.35);
+    color: var(--gold);
+  }
+
+  /* CURRICULUM SLIDE */
+  .curr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 860px;
+  }
+  .curr-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .curr-card-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .curr-programs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .curr-prog {
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* CLOSING */
+  .slide-close {
+    background: linear-gradient(135deg, #0A0E1A 0%, #1A237E 50%, #0A0E1A 100%);
+    text-align: center;
+  }
+  .close-title {
+    font-size: 44px;
+    font-weight: 900;
+    margin-bottom: 16px;
+  }
+  .close-title span { color: var(--gold); }
+  .close-sub {
+    font-size: 18px;
+    color: rgba(255,255,255,0.55);
+  }
+
+  /* NAV */
+  .nav {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 10px 22px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+  }
+  .nav-btn:hover { background: var(--gold); color: var(--dark); border-color: var(--gold); }
+  .slide-counter {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+    padding: 10px 18px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 700;
+    backdrop-filter: blur(10px);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .cover-title { font-size: 30px; }
+    .cover-number { font-size: 100px; }
+    .cover-stats { flex-direction: column; align-items: center; }
+    .curr-grid { grid-template-columns: 1fr; }
+    .slide-title { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<img class="logo-fixed" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA0sAAAMzCAYAAAB3NYnaAAAACXBIWXMAAAsSAAALEgHS3X78AAAgAElEQVR4nOzdf4il+30f9kepAqYY5hoMtow0sxJOYteyZ68c+sNx2ZVaUWFMdkMbxy5udo6SUVJI2bltTf8x3tmLA4aCtZcQ0mqqzi4NqCh/aLdx7Qsy0i5x3RDSe3eF0qZ1e+/uyLUsY9AOhFCatrc8V99zde6533PO8+PzPed55rxesMi6d/aZZ54Z2897Pj++73vrrbcqAAAA3u1PeB4AAADvJSwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcISAABAhrAEAACQISwBAABkCEsAAAAZwhIAAECGsAQAAJAhLAEAAGQISwAAABnCEgAAQIawBAAAkCEsAQAAZAhLAAAAGcIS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83/xvR/9M9//7TZ39/Qb59/zxje+/cInfurSH7b5e1//X//4he/9l//k/33pQzv/3M/Du7386mt/p6qqP/3yq6/9k1/4iQ+/+qd+6PsefObnXvwHQ7rHdfvK7z79UFVVP5pak//fqqr+z4986PueXPrQzv+1XU8CGAthCdi46W/fP/NzL/6+70Z7n/vi6z9cVdW/8/Krr/1sVVVXf+EnPvz5//zPfOJvrLrQa1//1gtf+O1/8pe+8LU3f76qqp+uqurv/v5P/ZXJqr839/k+8Suf+thnPvOhF+9t5qsfps998fUfrINSurkf+8LX3vyx6mtv/id//7U3/pvbv/jTn/7YR3/g/9mWZ/Ha17/1g3/r/v/0V778xjf/elVVuUrbP/vkRz5w59aNP/fypQ/t/IsN3CLAQsISDNRrX//W+//x//wHP1lV1Z97+dXXfnT6v6+f/MgH/vjf+NMf+J0/+6/80H8/theu+uU8fU2XX371tX+tqqoXq6q6lL623/7Mz734yQHc5ih87ouv/0hVVf/Wy6++9perqvpXm97z5774+k/+j//bNz/15Te++amqqv71pv9/oP58v/cH3/73v/C1N3+hqqofvtAPN8aV3FVe/6Pn/8Gf//Xf+NH/7j/+2Z//2Ed/4P9Y5w2l/5vyl15+9bW/WlXV99aFwV/51MfufubnXnxU6nP+0p2v/MUvfO3N/zp9vkW+98tvfPOX//hv//b3//1f+3f/w1L3skwd6G793d+59fofPb9aVdXvf/IjH/iH/9H1n/zbH/voD7SqtAIXj7AEA5JeZurf2P9iVVU/m3vB+PIb36z//KfVq6/94Sc/8oHj01/+mf9yyN/Dumr0e3/w7b/8ha+9+RfrkLTkQz+6xtsavZdffe23UtBs5eVXX/vHXb72rp9vW7386mtXl3zpf/bP//pv/MNPfuQD109/+Wf+h3U8os998fX9l1997b+tqupHZu/j5VdfO3j51df+q9+5/e/9tUsf2vn/Ij/n5Fd/8z/78hvf/JtVVf1LTT7+9T96/tcnv/qb//T0l3/mlcj7WGXyq79588tvfPPXqqr6nvShP/LlN775b3/513/j6JMf+cAvnv7yzzxY5/0Aw2LBAwzEL935yif+/K//xv/y8quv/UZVVT+/4jextR/88hvf/C8++OnP/706ZA3p+1hXkCa/+pt/7YOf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" alt="محمد السواط">
+
+<!-- SLIDE 1: COVER -->
+<div class="slide slide-cover active" id="slide-1">
+  <div class="cover-number">9</div>
+  <div class="cover-content">
+    <div class="badge">الرخصة المهنية — حاسب آلي</div>
+    <h1 class="cover-title">المعيار <span>التاسع</span><br>إتقان أهم تطبيقات<br>الحاسب والإنترنت</h1>
+    <p class="cover-subtitle">تحليل شامل من أسئلة حقيقية</p>
+    <div class="cover-stats">
+      <div class="stat-box">
+        <span class="stat-number">14%</span>
+        <div class="stat-label">وزن المعيار</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-number">~12</span>
+        <div class="stat-label">سؤال من 88</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-number">7</span>
+        <div class="stat-label">مؤشرات</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: WEIGHT -->
+<div class="slide" id="slide-2" style="background: linear-gradient(160deg, #0A0E1A 0%, #0D1B2A 100%);">
+  <div class="slide-header">
+    <div class="slide-num">01 — الأهمية</div>
+    <h2 class="slide-title">لماذا <span>المعيار التاسع</span> مهم؟</h2>
+    <div class="gold-line"></div>
+  </div>
+  <div style="display:flex; align-items:center; gap:40px; justify-content:center; flex-wrap:wrap;">
+    <div style="font-size:120px; font-weight:900; color:var(--gold); line-height:1; text-shadow:0 0 60px rgba(245,166,35,0.35);">14%</div>
+    <div>
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px; font-size:20px;">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--gold);flex-shrink:0;"></div>
+        <span>~12 سؤال من أصل 88 في الاختبار</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px; font-size:20px;">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--accent);flex-shrink:0;"></div>
+        <span>يتساوى مع البرمجة في الوزن — 14%</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px; font-size:20px;">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--gold);flex-shrink:0;"></div>
+        <span>يغطي برامج تستخدمها يومياً</span>
+      </div>
+      <div style="display:inline-block; background:linear-gradient(135deg,var(--gold),#FF8F00); color:var(--dark); font-size:17px; font-weight:800; padding:12px 28px; border-radius:50px; margin-top:8px;">
+        🏆 يتساوى مع البرمجة في الوزن
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: STATISTICS -->
+<div class="slide" id="slide-3" style="background: linear-gradient(160deg, #0A0E1A 0%, #1A0A2E 100%);">
+  <div class="slide-header">
+    <div class="slide-num">02 — الإحصائيات</div>
+    <h2 class="slide-title">المواضيع <span>الأكثر تكراراً</span> في الاختبارات</h2>
+    <div class="gold-line"></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-row high">
+      <span class="stat-topic">📁 امتدادات الملفات</span>
+      <span class="stat-pct pct-high">ظهرت بنسبة ~90% — احرص عليها</span>
+    </div>
+    <div class="stat-row high">
+      <span class="stat-topic">⌨️ اختصارات الكيبورد</span>
+      <span class="stat-pct pct-high">ظهرت بنسبة ~90% — احرص عليها</span>
+    </div>
+    <div class="stat-row high">
+      <span class="stat-topic">🔍 محركات البحث</span>
+      <span class="stat-pct pct-high">ظهرت بنسبة ~90% — احرص عليها</span>
+    </div>
+    <div class="stat-row med">
+      <span class="stat-topic">📧 بروتوكولات البريد (SMTP / POP3 / IMAP)</span>
+      <span class="stat-pct pct-med">ظهرت بنسبة ~80% في آخر 6 اختبارات</span>
+    </div>
+    <div class="stat-row med">
+      <span class="stat-topic">☁️ الحوسبة السحابية (IaaS / SaaS / PaaS)</span>
+      <span class="stat-pct pct-med">ظهرت بنسبة ~80% في آخر 6 اختبارات</span>
+    </div>
+    <div class="stat-row med">
+      <span class="stat-topic">📊 دوال Excel</span>
+      <span class="stat-pct pct-med">ظهرت بنسبة ~80% في آخر 6 اختبارات</span>
+    </div>
+    <div class="stat-row low">
+      <span class="stat-topic">🎨 برامج تحرير الصور (Photoshop / GIMP)</span>
+      <span class="stat-pct pct-low">ظهرت بنسبة ~65% في آخر 6 اختبارات</span>
+    </div>
+    <div class="stat-row low">
+      <span class="stat-topic">🌐 تصميم المواقع وHTML</span>
+      <span class="stat-pct pct-low">ظهرت بنسبة ~65% في آخر 6 اختبارات</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: PROGRAMS IN EXAMS -->
+<div class="slide" id="slide-4" style="background: linear-gradient(160deg, #0A0E1A 0%, #0A1628 100%);">
+  <div class="slide-header">
+    <div class="slide-num">03 — البرامج</div>
+    <h2 class="slide-title">برامج <span>ركز عليها</span> في الاختبار</h2>
+    <div class="gold-line"></div>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:14px; width:100%; max-width:900px;">
+
+    <div style="background:rgba(245,166,35,0.07); border:1px solid rgba(245,166,35,0.3); border-radius:14px; padding:16px;">
+      <div style="color:var(--gold); font-size:12px; font-weight:800; margin-bottom:12px;">📝 برامج الإنتاجية</div>
+      <div style="display:flex; flex-wrap:wrap; gap:7px;">
+        <span style="background:rgba(245,166,35,0.15); border:1px solid rgba(245,166,35,0.35); color:var(--gold); padding:4px 12px; border-radius:8px; font-size:13px; font-weight:700;">Word</span>
+        <span style="background:rgba(245,166,35,0.15); border:1px solid rgba(245,166,35,0.35); color:var(--gold); padding:4px 12px; border-radius:8px; font-size:13px; font-weight:700;">Excel</span>
+        <span style="background:rgba(245,166,35,0.15); border:1px solid rgba(245,166,35,0.35); color:var(--gold); padding:4px 12px; border-radius:8px; font-size:13px; font-weight:700;">PowerPoint</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Access</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Google Sheets</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Google Docs</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Microsoft Forms</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">LibreOffice</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">SPSS</span>
+      </div>
+    </div>
+
+    <div style="background:rgba(0,184,212,0.06); border:1px solid rgba(0,184,212,0.25); border-radius:14px; padding:16px;">
+      <div style="color:var(--accent); font-size:12px; font-weight:800; margin-bottom:12px;">🎨 تحرير الصور والتصميم</div>
+      <div style="display:flex; flex-wrap:wrap; gap:7px;">
+        <span style="background:rgba(0,184,212,0.12); border:1px solid rgba(0,184,212,0.3); color:var(--accent); padding:4px 12px; border-radius:8px; font-size:13px; font-weight:700;">Photoshop</span>
+        <span style="background:rgba(0,184,212,0.12); border:1px solid rgba(0,184,212,0.3); color:var(--accent); padding:4px 12px; border-radius:8px; font-size:13px; font-weight:700;">Paint Shop Pro</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">GIMP</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Inkscape</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Canva</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Adobe Illustrator</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Lightroom</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Paint</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Scribus</span>
+      </div>
+    </div>
+
+    <div style="background:rgba(156,39,176,0.06); border:1px solid rgba(156,39,176,0.25); border-radius:14px; padding:16px;">
+      <div style="color:#CE93D8; font-size:12px; font-weight:800; margin-bottom:12px;">🎵 برامج الصوت والفيديو</div>
+      <div style="display:flex; flex-wrap:wrap; gap:7px;">
+        <span style="background:rgba(156,39,176,0.12); border:1px solid rgba(156,39,176,0.3); color:#CE93D8; padding:4px 12px; border-radius:8px; font-size:13px; font-weight:700;">Audacity</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Shotcut</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">After Effects</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Adobe Premiere</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Movie Maker</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Voice Recorder</span>
+      </div>
+    </div>
+
+    <div style="background:rgba(76,175,80,0.06); border:1px solid rgba(76,175,80,0.25); border-radius:14px; padding:16px;">
+      <div style="color:#A5D6A7; font-size:12px; font-weight:800; margin-bottom:12px;">🎓 إنتاج المحتوى التعليمي</div>
+      <div style="display:flex; flex-wrap:wrap; gap:7px;">
+        <span style="background:rgba(76,175,80,0.12); border:1px solid rgba(76,175,80,0.3); color:#A5D6A7; padding:4px 12px; border-radius:8px; font-size:13px; font-weight:700;">Articulate Storyline</span>
+        <span style="background:rgba(76,175,80,0.12); border:1px solid rgba(76,175,80,0.3); color:#A5D6A7; padding:4px 12px; border-radius:8px; font-size:13px; font-weight:700;">Kahoot</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Adobe Captivate</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Prezi</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Plickers</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">CamTasia</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Zoom</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Teams</span>
+        <span style="background:rgba(255,255,255,0.06); padding:4px 12px; border-radius:8px; font-size:13px;">Google Classroom</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SLIDE 4: 9.1 -->
+<div class="slide" id="slide-5" style="background: linear-gradient(160deg, #0A0E1A 0%, #0A1628 100%);">
+  <div style="width:100%;max-width:820px;">
+    <div class="ind-header">
+      <div class="ind-num">9.1</div>
+      <div class="ind-title">برامج <span>الإنتاجية</span></div>
+    </div>
+    <div class="points-list">
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>Word</strong> — إنشاء المستندات، التنسيق، الجداول، الصور، الطباعة بصيغ مختلفة (docx, pdf, rtf)</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>Excel</strong> — الصيغ والدوال (SUM, AVERAGE, IF, COUNT, LEN)، الرسوم البيانية، التصفية، أنواع أخطاء (#DIV/0!, #VALUE!)</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>PowerPoint</strong> — تصميم الشرائح، الحركات، التحويل إلى تشعبي، القوالب</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>Access</strong> — قواعد البيانات، الجداول، النماذج، الاستعلامات، التقارير (له معيار مستقل)</div>
+      </div>
+    </div>
+    <div class="programs-row">
+      <span class="prog-tag highlight">Word</span>
+      <span class="prog-tag highlight">Excel</span>
+      <span class="prog-tag highlight">PowerPoint</span>
+      <span class="prog-tag">Access</span>
+      <span class="prog-tag">Google Sheets</span>
+      <span class="prog-tag">Google Docs</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: 9.2 -->
+<div class="slide" id="slide-6" style="background: linear-gradient(160deg, #0A0E1A 0%, #1A0A0A 100%);">
+  <div style="width:100%;max-width:820px;">
+    <div class="ind-header">
+      <div class="ind-num">9.2</div>
+      <div class="ind-title">الوسائط <span>المتعددة</span></div>
+    </div>
+    <div class="points-list">
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>الصور الرقمية</strong> — أنواع الصور (نقطية / متجهة)، امتدادات الملفات (jpg, png, gif, bmp, svg, tiff)</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>تحرير الصور</strong> — Photoshop (برامج مدفوعة)، GIMP (مجانية)، Paint, Paint 3D</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>الصوت والفيديو</strong> — امتدادات الصوت (mp3, wav, aac)، امتدادات الفيديو (mp4, avi, mov)، برنامج Audacity للصوت</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>التصميم الجرافيكي</strong> — Canva (سهل)، Adobe Illustrator، Inkscape (مجاني ومتجه)</div>
+      </div>
+    </div>
+    <div class="programs-row">
+      <span class="prog-tag highlight">Photoshop</span>
+      <span class="prog-tag highlight">GIMP</span>
+      <span class="prog-tag">Audacity</span>
+      <span class="prog-tag">Inkscape</span>
+      <span class="prog-tag">Canva</span>
+      <span class="prog-tag">Paint Shop Pro</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: 9.3 -->
+<div class="slide" id="slide-7" style="background: linear-gradient(160deg, #0A0E1A 0%, #0A2010 100%);">
+  <div style="width:100%;max-width:820px;">
+    <div class="ind-header">
+      <div class="ind-num">9.3</div>
+      <div class="ind-title">الإنترنت <span>والبريد الإلكتروني</span></div>
+    </div>
+    <div class="points-list">
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>محركات البحث</strong> — Google Scholar (بحث علمي)، استخدام site: لتحديد الموقع، الزحف والفهرسة والترتيب</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>بروتوكولات البريد</strong> — SMTP (إرسال)، POP3 (استقبال وتنزيل)، IMAP (استقبال مع البقاء على السيرفر)</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>خيارات البريد</strong> — TO (المستلم)، CC (نسخة)، BCC (نسخة مخفية)، Spam (رسائل مزعجة)</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>متصفحات الويب</strong> — Microsoft Edge، Chrome، وسم HTML للروابط &lt;a href=""&gt;</div>
+      </div>
+    </div>
+    <div class="programs-row">
+      <span class="prog-tag highlight">SMTP / POP3 / IMAP</span>
+      <span class="prog-tag highlight">Google Scholar</span>
+      <span class="prog-tag">Microsoft Edge</span>
+      <span class="prog-tag">Chrome</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: 9.4 -->
+<div class="slide" id="slide-8" style="background: linear-gradient(160deg, #0A0E1A 0%, #1A1A0A 100%);">
+  <div style="width:100%;max-width:820px;">
+    <div class="ind-header">
+      <div class="ind-num">9.4</div>
+      <div class="ind-title">تصميم <span>المواقع التفاعلية</span></div>
+    </div>
+    <div class="points-list">
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>الموقع التفاعلي</strong> — يستجيب لأوامر المستخدم بدل أن يكون صفحة ثابتة، يشمل: استجابة المستخدم، تخصيص المحتوى، التحديث الفوري</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>HTML</strong> — لغة بناء الصفحات، الوسوم الأساسية مثل &lt;a&gt; للروابط، &lt;img&gt; للصور</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>أدوات التصميم</strong> — UI (واجهة المستخدم): الشكل والألوان / UX (تجربة المستخدم): سهولة الاستخدام</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>Articulate Storyline</strong> — لإنشاء المحتوى التعليمي التفاعلي (تكرر في التجميعات)</div>
+      </div>
+    </div>
+    <div class="programs-row">
+      <span class="prog-tag highlight">Articulate Storyline</span>
+      <span class="prog-tag highlight">HTML</span>
+      <span class="prog-tag">Figma</span>
+      <span class="prog-tag">Adobe XD</span>
+      <span class="prog-tag">Canva</span>
+      <span class="prog-tag">Google Sites</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: 9.5 -->
+<div class="slide" id="slide-9" style="background: linear-gradient(160deg, #0A0E1A 0%, #0A1A2A 100%);">
+  <div style="width:100%;max-width:820px;">
+    <div class="ind-header">
+      <div class="ind-num">9.5</div>
+      <div class="ind-title">التخزين <span>السحابي وإدارة الملفات</span></div>
+    </div>
+    <div class="points-list">
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>الحوسبة السحابية</strong> — تقنية تُقدّم الخدمات عبر الإنترنت بدل الجهاز الشخصي</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>نماذج الخدمة الثلاثة</strong> — IaaS (بنية تحتية)، PaaS (منصة)، SaaS (برمجيات جاهزة مثل Gmail)</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>أنواع السحابة</strong> — عامة (Public)، خاصة (Private)، هجينة (Hybrid)</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>SharePoint</strong> — مشاركة الملفات والبيانات داخل المنظمة، إنشاء موقع داخلي</div>
+      </div>
+    </div>
+    <div class="programs-row">
+      <span class="prog-tag highlight">IaaS / SaaS / PaaS</span>
+      <span class="prog-tag highlight">OneDrive</span>
+      <span class="prog-tag">Google Drive</span>
+      <span class="prog-tag">Dropbox</span>
+      <span class="prog-tag">SharePoint</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: 9.6 -->
+<div class="slide" id="slide-10" style="background: linear-gradient(160deg, #0A0E1A 0%, #1A0A1A 100%);">
+  <div style="width:100%;max-width:820px;">
+    <div class="ind-header">
+      <div class="ind-num">9.6</div>
+      <div class="ind-title">الشبكات <span>الاجتماعية</span></div>
+    </div>
+    <div class="points-list">
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>التعليم والتدريب</strong> — Zoom وTeams للاجتماعات، Kahoot وPlickers للتقييم التفاعلي، Google Classroom للإدارة</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>المنصات المهنية</strong> — LinkedIn للتوظيف، Udemy للتعلم الذاتي، منصات MOOC</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>نشر المحتوى</strong> — YouTube Studio لإدارة القناة، AdSense لتحقيق الأرباح، رمز CC (Creative Commons)</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>الشبكات الاجتماعية</strong> — Twitter/X، Instagram، Blogger — النشر الرقمي والتواصل</div>
+      </div>
+    </div>
+    <div class="programs-row">
+      <span class="prog-tag highlight">Zoom</span>
+      <span class="prog-tag highlight">Kahoot</span>
+      <span class="prog-tag">LinkedIn</span>
+      <span class="prog-tag">Udemy</span>
+      <span class="prog-tag">Google Classroom</span>
+      <span class="prog-tag">YouTube Studio</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: 9.7 -->
+<div class="slide" id="slide-11" style="background: linear-gradient(160deg, #0A0E1A 0%, #1A0A0A 100%);">
+  <div style="width:100%;max-width:820px;">
+    <div class="ind-header">
+      <div class="ind-num">9.7</div>
+      <div class="ind-title">صيانة الحاسب <span>ومكافحة الفيروسات</span></div>
+    </div>
+    <div class="points-list">
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>برامج الحماية</strong> — Avast، الجدار الناري (Firewall)، التحديث الدوري للنظام</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>أنواع البرمجيات الضارة</strong> — الفيروس (Virus)، الدودة (Worm)، التجسس (Spyware)، التصيد (Phishing)، حصان طروادة (Trojan)</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>أدوات الصيانة</strong> — Defrag لإعادة تنظيم القرص، Disk Cleanup لتنظيف الملفات، SFC لفحص ملفات النظام</div>
+      </div>
+      <div class="point-item">
+        <div class="point-dot"></div>
+        <div class="point-text"><strong>النسخ الاحتياطي</strong> — أهم وسيلة لحماية البيانات من الفقدان</div>
+      </div>
+    </div>
+    <div class="programs-row">
+      <span class="prog-tag highlight">Avast</span>
+      <span class="prog-tag highlight">Firewall</span>
+      <span class="prog-tag">Defrag</span>
+      <span class="prog-tag">Disk Cleanup</span>
+      <span class="prog-tag">SFC</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12: CURRICULUM -->
+<div class="slide" id="slide-12" style="background: linear-gradient(160deg, #0A0E1A 0%, #0D1B2A 100%);">
+  <div class="slide-header">
+    <div class="slide-num">11 — المناهج</div>
+    <h2 class="slide-title">ما يُدرَّس في <span>المناهج الدراسية</span></h2>
+    <div class="gold-line"></div>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:12px; width:100%; max-width:880px; overflow-y:auto; max-height:68vh;">
+
+    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(245,166,35,0.25); border-radius:14px; padding:14px;">
+      <div style="color:var(--gold); font-size:12px; font-weight:800; margin-bottom:10px;">📝 9.1 — Word</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:5px;">
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• التعرف على برنامج Word</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• تنسيق النصوص والفقرات</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• إنشاء الجداول وتنسيقها</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• إدراج الصور والعناصر</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• معالجة النصوص المتقدمة</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• <span style="color:var(--gold); font-weight:700;">دمج المراسلات (Mail Merge)</span></li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• المستندات وتقارير الأعمال</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• الحفظ بصيغ مختلفة (docx, pdf, rtf)</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• مراجعة المستندات والتعليقات</li>
+      </ul>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(245,166,35,0.25); border-radius:14px; padding:14px;">
+      <div style="color:var(--gold); font-size:12px; font-weight:800; margin-bottom:10px;">📊 9.1 — Excel</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:5px;">
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• الخلايا والصيغ البسيطة</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• الصيغ والعمليات الحسابية</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• إدخال البيانات وتنسيقها</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• إنشاء الرسوم البيانية</li>
+                                <li style="font-size:12px; color:rgba(255,255,255,0.8);">• المستندات التفاعلية (Forms)</li>
+      </ul>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(0,184,212,0.2); border-radius:14px; padding:14px;">
+      <div style="color:var(--accent); font-size:12px; font-weight:800; margin-bottom:10px;">🎨 9.2 — الوسائط المتعددة</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:5px;">
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• إنشاء تسجيل صوتي ومعالجته</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• إدخال الصور ومقاطع الفيديو</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• استخدام المؤثرات الصوتية</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• معالجة الصور المتقدمة</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• التصميم المرئي والجرافيك</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• مخطط المعلومات البياني (إنفوجرافيك)</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• امتدادات الصور والصوت والفيديو</li>
+      </ul>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(0,184,212,0.2); border-radius:14px; padding:14px;">
+      <div style="color:var(--accent); font-size:12px; font-weight:800; margin-bottom:10px;">🔍 9.3 — الإنترنت والبريد الإلكتروني</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:5px;">
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• البريد الإلكتروني: إنشاء وإرسال الرسائل</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• السلامة على الإنترنت</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• الإنترنت والشبكة العنكبوتية</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• التنزيل ورفع الملفات</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• بروتوكولات البريد SMTP/POP3/IMAP</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• مصطلحات البريد: TO، CC، BCC، Spam، Reply، Forward</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• محركات البحث واستراتيجياتها</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• البرمجة باستخدام HTML</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• مهارات متقدمة في الويب</li>
+      </ul>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(245,166,35,0.25); border-radius:14px; padding:14px;">
+      <div style="color:var(--gold); font-size:12px; font-weight:800; margin-bottom:10px;">🌐 9.4 — تصميم المواقع التفاعلية</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:5px;">
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• إنشاء صفحة إلكترونية</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• إضافة المحتوى والصور للموقع</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• البرمجة باستخدام HTML (أساسي ومتقدم)</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• التجارة الإلكترونية</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• المتاجر الإلكترونية</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• التسويق الإلكتروني</li>
+      </ul>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(0,184,212,0.2); border-radius:14px; padding:14px;">
+      <div style="color:var(--accent); font-size:12px; font-weight:800; margin-bottom:8px;">☁️ 9.5 — التخزين السحابي</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:5px; margin-bottom:10px;">
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• الصور والملفات والمجلدات</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• إدارة الملفات</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• التنزيل ورفع الملفات للسحابة</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• حماية البيانات الشخصية</li>
+      </ul>
+      <div style="color:var(--accent); font-size:12px; font-weight:800; margin-bottom:8px;">📱 9.6 — الشبكات الاجتماعية</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:5px; margin-bottom:10px;">
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• الشبكات الاجتماعية وأنواعها</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• النشر الرقمي وآداب التواصل</li>
+      </ul>
+      <div style="color:var(--accent); font-size:12px; font-weight:800; margin-bottom:8px;">🛡️ 9.7 — الصيانة والحماية</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:5px;">
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• السلامة على الإنترنت</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• الأمن السيبراني</li>
+        <li style="font-size:12px; color:rgba(255,255,255,0.8);">• حماية البيانات الشخصية</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- SLIDE 12: CLOSING -->
+<div class="slide slide-close" id="slide-13">
+  <h2 class="close-title">الآن نتصفح المعلومات<br>في الملزمة <span>بشكل سريع ومركز</span></h2>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn" onclick="prevSlide()">→ السابق</button>
+  <div class="slide-counter" id="counter">1 / 13</div>
+  <button class="nav-btn" onclick="nextSlide()">التالي ←</button>
+</div>
+
+<script>
+  let current = 1;
+  const total = 13;
+
+  function showSlide(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('slide-' + n).classList.add('active');
+    document.getElementById('counter').textContent = n + ' / ' + total;
+  }
+  function nextSlide() { if (current < total) { current++; showSlide(current); } }
+  function prevSlide() { if (current > 1) { current--; showSlide(current); } }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') nextSlide();
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') prevSlide();
+  });
+</script>
+</body>
+</html>
